@@ -305,6 +305,38 @@ The database also uses PostgreSQL functions and triggers to support verification
 
 ---
 
+## Backend Architecture
+
+VolunteerProof uses Supabase as its primary backend infrastructure.
+
+- **Frontend:** React + Vite, deployed on Vercel.
+- **Database:** Supabase PostgreSQL.
+- **Authentication:** Supabase Auth.
+- **Server-side functions:** Supabase Edge Functions.
+- **Access control:** Supabase Row Level Security (RLS).
+
+### Express Backend
+
+The `backend/server.js` file contains a standalone Express server intended for optional backend services or future server-side integrations.
+
+It is not automatically started or used by the standard Vite development or Vercel production deployment.
+
+The application currently relies on Supabase services for its primary backend functionality. The Express server must be deployed separately and explicitly configured before it can serve production requests.
+
+### Deployment
+
+To deploy the frontend:
+
+```bash
+npm install
+npm run build
+```
+
+Deploy the generated `dist` directory to Vercel.
+
+Supabase Edge Functions must be deployed separately using the Supabase CLI.
+
+
 ## Security and Privacy
 
 VolunteerProof is designed to limit access to contribution information.
