@@ -1,127 +1,481 @@
 # VolunteerProof
 
-**Make volunteer contributions verifiable.** VolunteerProof is a responsive React + Supabase pilot for recording volunteer work, collecting consent, reviewing contributions, and sharing a privacy-limited verification page.
+**Make volunteer contributions verifiable.**
 
-## What is included
+VolunteerProof is a responsive volunteer contribution verification platform built with **React, Vite, and Supabase**. It helps volunteers record their contributions, submit supporting evidence, obtain supervisor approval, and share trusted verification pages with organizations or other interested parties.
 
-- Responsive light-theme dashboard with animated cards and mobile navigation.
-- Contribution capture: task, organization, category, date, hours, description, evidence reference and explicit consent.
-- Supervisor review queue with approve / request-changes workflow and reviewer-only access.
-- Shareable public verification page. The public payload uses a strict allow-list: title, organization, category, date, hours, status and description only.
-- Revocation-ready share-link records (`revoked_at`) and database function that refuses revoked or expired links.
-- Volunteer / reviewer / admin role model, Supabase Row Level Security policies and server-side role checks in SQL policies.
-- Audit event table and database trigger for contribution create/update/status changes.
-- Vitest unit tests for public-field allow-listing, consent and approval rules.
-- Demo mode when Supabase environment variables are not configured. Demo records are in-memory and reset on refresh.
+The platform provides separate experiences for volunteers, reviewers, and administrators, with role-based access, contribution tracking, review workflows, audit history, and privacy-conscious public verification.
+
+## Features
+
+### 1. Role-based dashboards
+
+VolunteerProof supports three application roles:
+
+- **Volunteer:** Records contributions, submits evidence, tracks review progress, and shares approved contributions.
+- **Reviewer:** Reviews submitted contributions, approves work, requests changes, and accesses contribution review history and audit information.
+- **Admin:** Accesses the administrative dashboard, oversees platform activity, and manages reviewer access.
+
+Each role has its own navigation and permissions. Administrative and reviewer features are restricted to authorized accounts.
+
+### 2. Contribution management
+
+- Create and manage volunteer contribution records.
+- Record contribution title, organization, category, date, hours, and description.
+- Include supporting evidence references.
+- Collect explicit consent before sharing verification information.
+- Track contribution status throughout the review process.
+- View contribution history and updates.
+
+### 3. Supervisor review workflow
+
+- Dedicated reviewer dashboard and review queue.
+- View submitted contribution details.
+- Approve contributions or request changes.
+- Add reviewer feedback and notes.
+- Record reviewer identity and review timestamps.
+- Restrict review functionality to authorized reviewers and administrators.
+
+### 4. Admin dashboard and reviewer management
+
+Administrators have access to additional platform management features, including:
+
+- Dedicated administrative dashboard.
+- Overview of platform contributions and activity.
+- Reviewer management.
+- Administrative access to review and audit sections.
+- Role-based navigation and access restrictions.
+- Separation of administrative permissions from normal volunteer accounts.
+
+New accounts receive the default volunteer role. Reviewer and administrator roles must be assigned through a trusted administrative process, not through public self-registration.
+
+### 5. Public verification
+
+Approved and consented contributions can be shared through unique verification links.
+
+The public verification page displays only approved, permitted information:
+
+- Contribution title
+- Organization
+- Category
+- Date
+- Hours
+- Description
+- Verification status
+
+Public verification uses the Supabase `get_public_verification` database function rather than exposing contribution tables directly.
+
+Verification links support:
+
+- Unique share tokens.
+- Revocation through `revoked_at`.
+- Optional expiration through `expires_at`.
+- Validation that the associated contribution is approved.
+- A restricted public response that excludes private information.
+
+### 6. Audit history
+
+- Audit events record contribution-related activity.
+- Database triggers track contribution creation, updates, and status changes.
+- Authorized reviewers and administrators can access audit information.
+- Audit history supports accountability and contribution tracking.
+
+### 7. Authentication and database security
+
+- Supabase Authentication.
+- User profiles and role management.
+- PostgreSQL database persistence.
+- Row Level Security (RLS).
+- Volunteer ownership restrictions.
+- Reviewer and administrator permissions.
+- Database-level validation and authorization policies.
+
+### 8. Responsive user interface
+
+- Responsive desktop and mobile layouts.
+- Light-theme interface.
+- Animated dashboard cards.
+- Role-aware sidebar navigation.
+- Contribution status badges.
+- Organized dashboards, review pages, and settings.
+- Responsive navigation and accessible interface elements.
+
+### 9. Demo mode and testing
+
+- Demo mode when Supabase environment variables are not configured.
+- Sample records for exploring the application.
+- Role previews for Volunteer, Reviewer, and Admin.
+- Vitest unit tests for verification and consent-related logic.
+
+Demo data is stored locally in application state and resets when the page is refreshed. Demo mode is intended for previewing the interface, not for persistent contribution management.
+
+---
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| React | Frontend application |
+| Vite | Development server and build tool |
+| JavaScript | Application logic |
+| Supabase Auth | Authentication |
+| Supabase PostgreSQL | Persistent database |
+| Supabase RLS | Database access control |
+| PostgreSQL Functions | Public verification and database operations |
+| Vitest | Unit testing |
+| CSS | Responsive interface and styling |
+| Lucide React | Interface icons |
+| Framer Motion | UI animations |
 
 ## Requirements
 
-- Node.js 18.18+ (Node 20 LTS recommended)
+- Node.js 18.18+ (Node.js 20 LTS recommended)
 - npm 9+
-- A Supabase project for persistent auth, database and public verification links
+- A Supabase project for persistent authentication and database functionality
 
-## Run locally
+## Installation and Local Development
+
+Clone the repository:
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd volunteerproof
+```
+
+Install dependencies:
 
 ```bash
 npm install
+```
+
+Create your environment file:
+
+```bash
 cp .env.example .env
+```
+
+Configure the Supabase environment variables:
+
+```env
+VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+VITE_SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-Open the local URL printed by Vite. Without Supabase configuration, the UI runs in demo mode. Use the role selector in the top-right to preview the Volunteer, Reviewer and Admin experiences.
+Open the local URL displayed by Vite.
 
-## Supabase setup
+If Supabase is not configured, the application runs in demo mode.
 
-1. Create a Supabase project.
-2. Open **Project Settings → API** and copy the Project URL and `anon` / publishable key.
-3. Copy `.env.example` to `.env` and set:
+---
 
-   ```env
-   VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-   VITE_SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
-   ```
+## Supabase Setup
 
-4. In the Supabase SQL Editor, run all of `supabase/schema.sql`.
-5. In **Authentication → Providers**, enable Email authentication. Configure email confirmation and password rules to suit your deployment.
-6. Create a test user using the app's sign-up page. The trigger creates a volunteer profile.
-7. Promote a trusted test supervisor from the SQL Editor:
+### 1. Create a Supabase project
 
-   ```sql
-   update public.profiles
-   set role = 'reviewer'
-   where id = 'AUTH_USER_UUID';
-   ```
+Create a project from the [Supabase Dashboard](https://supabase.com/dashboard).
 
-   Only perform role assignment from a trusted admin environment. Do not add a public role-editing endpoint or allow users to set their own role.
+### 2. Configure environment variables
 
-8. For production, configure your Supabase Auth site URL and redirect URLs to include your deployed domain and local development URL.
+Open **Project Settings → API** and obtain:
 
-## Security and privacy notes
+- Project URL
+- Anon / publishable key
 
-- **Never commit `.env`.** The browser uses only the Supabase anon/publishable key. Never put a Supabase `service_role` key, database password, JWT secret or other server secret in a `VITE_*` variable.
-- Enable RLS on every table. The supplied SQL enables RLS and adds policies for volunteer ownership and reviewer/admin permissions.
-- The public verification RPC returns only an explicit field allow-list. It never returns evidence references, volunteer email, reviewer notes, profile IDs or internal audit details.
-- Public pages require an approved contribution, consent, a live share token, and a non-expired link.
-- Store uploaded evidence in a **private** Supabase Storage bucket if you add file uploads. Do not use public buckets for personal evidence. Generate short-lived signed URLs for authorized reviewers and validate access server-side.
-- Collect only evidence necessary for review. Obtain consent before collecting or sharing. Define a retention/deletion policy with participating organizations.
-- The pilot's SQL creates a `revoked_at` field and the public RPC enforces it. Add a dedicated revoke-link UI/action before production launch; never expose raw table updates to anonymous users.
-- Audit trigger records contribution mutations. For high-assurance production use, add immutable audit protections (deny update/delete to all client roles), log share-link create/revoke events in trusted server-side functions, and retain logs according to your policy.
-- The client demo role switch is **for preview only**. In a configured environment, the displayed role is loaded from `profiles`; real authorization is enforced by RLS. Do not use a client-side role selector as a security boundary.
-- Add rate limits / abuse controls for public token lookups, monitor Supabase logs, and consider token expiration for public links.
+Add these values to your `.env` file:
 
-## Important pilot implementation notes
-
-This starter includes working UI flows and the database security foundation. The demo dataset is intentionally local and ephemeral. To complete a production rollout, wire the contribution list and review queue to Supabase queries, persist reviewer notes and timestamps, implement private Storage uploads, and add a dedicated revoke-link action that updates `verification_links.revoked_at` through an authenticated policy or Edge Function. The public verification page already calls `get_public_verification` for non-demo tokens.
-
-The current `App.jsx` uses local state to make the pilot immediately explorable. For a production deployment, load contributions using the authenticated user's ID (and reviewer scope), subscribe to updates if needed, and treat Supabase responses as the source of truth. Do not rely on client-side filtering or demo state for authorization.
-
-## Scripts
-
-```bash
-npm run dev           # local development
-npm run build         # production build
-npm run preview       # preview production build
-npm test              # Vitest test suite
-npm run test:watch    # watch tests
-npm run test:coverage # coverage (install a coverage provider if you enable this script)
+```env
+VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+VITE_SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
 ```
 
-## Project structure
+### 3. Create the database schema
+
+Open **SQL Editor** in your Supabase project and execute:
+
+```text
+supabase/schema.sql
+```
+
+The schema establishes the application's database tables, relationships, triggers, RLS policies, and public verification functionality.
+
+### 4. Enable authentication
+
+In Supabase, open:
+
+**Authentication → Providers → Email**
+
+Enable email authentication and configure email confirmation and password requirements according to your deployment needs.
+
+### 5. Create user accounts
+
+Register through the application's authentication page.
+
+New accounts receive a volunteer profile by default.
+
+### 6. Assign reviewer and administrator roles
+
+Role assignments must be performed by a trusted administrator through the Supabase SQL Editor or another secured administrative process.
+
+To promote an account to reviewer:
+
+```sql
+UPDATE public.profiles
+SET role = 'reviewer',
+    updated_at = NOW()
+WHERE id = 'AUTH_USER_UUID';
+```
+
+To promote an account to administrator:
+
+```sql
+UPDATE public.profiles
+SET role = 'admin',
+    updated_at = NOW()
+WHERE id = 'AUTH_USER_UUID';
+```
+
+Replace `AUTH_USER_UUID` with the corresponding user's ID from Supabase Authentication.
+
+To inspect registered profiles:
+
+```sql
+SELECT
+    id,
+    full_name,
+    role,
+    created_at,
+    updated_at
+FROM public.profiles
+ORDER BY created_at DESC;
+```
+
+**Important:** Never expose role assignment through an unrestricted public endpoint. Do not allow users to promote themselves to reviewer or administrator.
+
+### 7. Configure production authentication URLs
+
+Before deployment, configure the Supabase Auth site URL and redirect URLs to include:
+
+- Your deployed application domain.
+- Your local development URL.
+
+---
+
+## Application Routes
+
+| Route | Access | Description |
+|---|---|---|
+| `/` | All authenticated roles | Role-specific dashboard |
+| `/contributions` | Volunteer | Manage contributions |
+| `/reviews` | Reviewer, Admin | Review submitted contributions |
+| `/audit` | Reviewer, Admin | View audit history |
+| `/reviewer-management` | Admin | Manage reviewer access |
+| `/settings` | All authenticated roles | Account settings |
+| `/verify/:token` | Public | Verify an approved contribution |
+
+Unauthorized users are redirected away from restricted application pages.
+
+Public verification is handled separately from authenticated application routes.
+
+## Database Overview
+
+The database includes the following main entities:
+
+| Table | Purpose |
+|---|---|
+| `profiles` | User profiles and application roles |
+| `contributions` | Volunteer contribution records |
+| `verification_links` | Public verification tokens and revocation/expiration information |
+| `audit_events` | Contribution activity and audit history |
+
+The database also uses PostgreSQL functions and triggers to support verification and record tracking.
+
+### Contribution statuses
+
+| Status | Meaning |
+|---|---|
+| `pending` | Waiting for reviewer action |
+| `approved` | Reviewed and approved |
+| `needs_changes` | Requires volunteer updates |
+| `revoked` | Previously approved contribution has been revoked |
+
+---
+
+## Security and Privacy
+
+VolunteerProof is designed to limit access to contribution information.
+
+- Never commit `.env` files or expose secret credentials.
+- The frontend uses only the Supabase anon/publishable key.
+- Never place a Supabase `service_role` key, database password, or JWT secret in a `VITE_*` variable.
+- Enable RLS on all tables containing application data.
+- Enforce volunteer ownership and reviewer/admin permissions through database policies.
+- Do not rely on client-side role checks as the only security mechanism.
+- Public verification returns an explicit allow-list of fields.
+- Public responses must not include evidence references, email addresses, profile IDs, reviewer notes, or internal audit information.
+- Public verification requires an approved contribution, valid share token, and consent.
+- Revoked or expired verification links must not return a public record.
+- Store uploaded evidence in private Supabase Storage buckets if file-upload functionality is enabled.
+- Collect only information necessary for contribution verification.
+
+### Administrative security
+
+Administrator and reviewer roles should only be assigned through trusted administrative operations.
+
+The application's role-based navigation controls the user interface, while Supabase RLS policies and database permissions enforce access to protected records.
+
+### Public verification security
+
+The public verification page calls:
+
+```sql
+public.get_public_verification(share_token)
+```
+
+This function is responsible for checking the token and associated contribution before returning the permitted public fields.
+
+Do not replace this approach with unrestricted anonymous access to the `contributions` or `verification_links` tables.
+
+---
+
+## Project Structure
 
 ```text
 volunteerproof/
 ├── src/
-│   ├── components/       # Sidebar, topbar, status badges, modal, stat cards
-│   ├── lib/              # Supabase client, demo data, verification helpers
-│   ├── pages/            # Dashboard, contributions, reviews, audit, settings, auth, public page
-│   ├── test/             # Vitest setup
+│   ├── components/
+│   │   ├── Sidebar.jsx
+│   │   ├── Topbar.jsx
+│   │   ├── StatusBadge.jsx
+│   │   ├── StatCard.jsx
+│   │   └── ...
+│   ├── lib/
+│   │   ├── supabase.js
+│   │   ├── demoData.js
+│   │   └── verification.js
+│   ├── pages/
+│   │   ├── Dashboard.jsx
+│   │   ├── AdminDashboard.jsx
+│   │   ├── Contributions.jsx
+│   │   ├── Reviews.jsx
+│   │   ├── Audit.jsx
+│   │   ├── ReviewerManagement.jsx
+│   │   ├── Settings.jsx
+│   │   ├── PublicVerification.jsx
+│   │   └── ...
+│   ├── test/
+│   │   └── ...
 │   ├── App.jsx
 │   ├── main.jsx
 │   └── styles.css
 ├── supabase/
-│   └── schema.sql        # Tables, triggers, RLS, public allow-list RPC
+│   └── schema.sql
 ├── .env.example
 ├── index.html
+├── package.json
 └── vite.config.js
 ```
 
-## Tests
+*The structure above describes the main application areas; individual filenames may vary depending on the current repository version.*
 
-The helper tests verify:
-- Whole and fractional hour formatting.
-- Only approved + consented records qualify for sharing.
-- Public verification serialization omits private fields.
+## Available Scripts
 
-Run with `npm test`.
+```bash
+npm run dev
+```
 
-## Build and deploy
+Starts the Vite development server.
 
 ```bash
 npm run build
 ```
 
-Deploy the generated `dist/` directory to Vercel, Netlify, Cloudflare Pages or another static host. Set the two public Supabase environment variables in the host's environment configuration. Configure the Supabase Auth redirect URLs for the production domain.
+Creates the production build in `dist/`.
+
+```bash
+npm run preview
+```
+
+Previews the production build locally.
+
+```bash
+npm test
+```
+
+Runs the Vitest test suite.
+
+```bash
+npm run test:watch
+```
+
+Runs tests in watch mode.
+
+```bash
+npm run test:coverage
+```
+
+Runs test coverage if the required coverage provider is configured.
+
+## Testing
+
+The unit tests cover:
+
+- Whole and fractional hour formatting.
+- Consent and approval requirements for sharing.
+- Public verification field allow-listing.
+- Exclusion of private fields from public verification responses.
+
+Run the test suite:
+
+```bash
+npm test
+```
+
+## Build and Deployment
+
+Build the application:
+
+```bash
+npm run build
+```
+
+Deploy the generated `dist/` directory to a static hosting provider such as:
+
+- [Vercel](https://vercel.com/)
+- [Netlify](https://www.netlify.com/)
+- [Cloudflare Pages](https://pages.cloudflare.com/)
+
+Configure the following environment variables in your hosting provider:
+
+```env
+VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+VITE_SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
+```
+
+Also configure the production domain in Supabase Authentication redirect settings.
+
+Before public production launch, review RLS policies, database function permissions, audit-log protections, evidence storage privacy, token abuse controls, and link-revocation behavior.
+
+## Current Project Scope
+
+VolunteerProof provides the core volunteer contribution, review, administrative, audit, and public verification workflows.
+
+For a larger production deployment, consider additional improvements such as:
+
+- Private evidence file uploads and reviewer-only access.
+- Dedicated verification-link revocation controls.
+- Immutable audit-log protections.
+- Rate limiting and monitoring for public verification requests.
+- Automated integration and end-to-end tests.
+- Organization-level management and reporting.
+- Defined data retention and deletion policies.
+
+These are potential production-hardening improvements and should not be interpreted as features already implemented unless they are present in the deployed application.
 
 ## License
 
-Choose and add a license before distributing this project.
+No license has been specified yet. Choose and add an appropriate license before distributing or allowing reuse of this project.

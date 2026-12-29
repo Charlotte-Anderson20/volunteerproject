@@ -11,16 +11,19 @@ import {
 import { supabase, isSupabaseConfigured } from './lib/supabase'
 import { demoUser, initialTasks, initialAudit } from './lib/demoData'
 import { isShareableContribution } from './lib/verification'
+import ReviewerManagement from './pages/ReviewerManagement'
+import AdminDashboard from './pages/AdminDashboard'
+import Dashboard from './pages/Dashboard'
 
 import Sidebar from './components/Sidebar'
 import Topbar from './components/Topbar'
-import Dashboard from './pages/Dashboard'
 import Contributions from './pages/Contributions'
 import Reviews from './pages/Reviews'
 import Audit from './pages/Audit'
 import SettingsPage from './pages/Settings'
 import PublicVerification from './pages/PublicVerification'
 import Auth from './pages/Auth'
+import AcceptInvitation from './pages/AcceptInvitation'
 
 export default function App() {
   const [session, setSession] = useState(null)
@@ -41,6 +44,8 @@ export default function App() {
   const navigate = useNavigate()
 
   const publicRoute = location.pathname.startsWith('/verify/')
+  const invitationRoute =
+  location.pathname === '/accept-invitation'
 
   // --------------------------------------------------
   // Authentication
@@ -404,6 +409,10 @@ export default function App() {
     return <PublicVerification tasks={tasks} />
   }
 
+  if (invitationRoute) {
+  return <AcceptInvitation />
+}
+
   // --------------------------------------------------
   // Loading screen
   // --------------------------------------------------
@@ -497,12 +506,24 @@ export default function App() {
             <Route
               path="/"
               element={
-                <Dashboard
-                  user={user}
-                  role={role}
-                />
+                role === 'admin'
+                  ? <AdminDashboard user={user} />
+                  : <Dashboard
+                      user={user}
+                      role={role}
+                    />
               }
             />
+           
+
+            <Route
+            path="/reviewer-management"
+            element={
+              role === 'admin'
+                ? <ReviewerManagement />
+                : <Navigate to="/" replace />
+            }
+          />
 
             {/* Volunteers only */}
             <Route
@@ -560,6 +581,11 @@ export default function App() {
                 />
               }
             />
+
+            <Route
+            path="/verify/:token"
+            element={<PublicVerification />}
+          />
 
             {/* Unknown route */}
             <Route
