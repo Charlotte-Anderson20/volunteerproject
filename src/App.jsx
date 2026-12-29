@@ -385,21 +385,23 @@ export default function App() {
   // Sign out
   // --------------------------------------------------
 
-  const signOut = async () => {
-    if (supabase) {
-      const { error } = await supabase.auth.signOut()
+  
+      const signOut = async () => {
+        if (supabase) {
+          const { error } = await supabase.auth.signOut()
 
-      if (error) {
-        throw error
+          if (error) {
+            console.error('Sign out error:', error.message)
+            throw error
+          }
+        } else {
+          setUser(null)
+          setSession(null)
+          setRole(null)
+          setProfileName(null)
+        }
       }
-    }
 
-    setUser(null)
-    setSession(null)
-    setRole(null)
-    setProfileName(null)
-    navigate('/login')
-  }
 
   // --------------------------------------------------
   // Public verification page
